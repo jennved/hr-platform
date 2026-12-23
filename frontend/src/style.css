@@ -432,7 +432,7 @@ article {
 
 .entry {
   max-width: 930px;
-  margin: max(4vh,24px) auto;
+  margin: max(4vh, 24px) auto;
   display: grid;
   grid-template-columns: 1.1fr 1fr;
   background: var(--surface);
@@ -441,29 +441,391 @@ article {
   overflow: hidden;
 }
 .intro {
-  padding: clamp(24px,4vw,50px);
-  background: radial-gradient(circle at 100% 0,#257364,transparent 58%),#113d38;
+  padding: clamp(24px, 4vw, 50px);
+  background:
+    radial-gradient(circle at 100% 0, #257364, transparent 58%), #113d38;
   color: #f3fffb;
 }
-.intro b { color:#a0e6cd; letter-spacing:.03em }
-.intro h1 { margin:42px 0 22px; color:inherit; font-size:clamp(26px,3vw,36px) }
-.profile {display:flex; gap:16px; padding:16px 0; border-top:1px solid #ffffff30; font-size:14px; color:#c3dfda}
-.profile strong {font-size:17px;color:white}
-.profile span {color:#a0e6cd;font-variant-numeric:tabular-nums}
-.entry .login {width:100%;margin:auto;border:none;box-shadow:none;padding:clamp(22px,4vw,44px)}
-.login h2 {font-size:28px;margin:0}
-.login p {font-size:15px;margin-bottom:26px}
-.login form,.login input {width:100%;min-width:0}
-.login form {border:0;box-shadow:none}
-.identity {background:var(--soft);border-radius:24px;padding:8px 16px;overflow-wrap:anywhere}
-.mission {margin:24px 0 -8px;color:var(--accent);font-weight:600}
-.summary {display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
-.summary button {border-radius:24px;font-size:14px}
-.summary button[aria-pressed=true] {background:var(--accent);color:var(--button)}
-.demo-roles {display:grid;gap:12px}
-.demo-roles button {text-align:left;padding:14px 18px}
-@media(max-width:740px){
- .entry {grid-template-columns:100%;margin:16px auto}
- .intro h1,.intro .profile {display:none}
- .identity {font-size:14px}
+.intro b {
+  color: #a0e6cd;
+  letter-spacing: 0.03em;
+}
+.intro h1 {
+  margin: 42px 0 22px;
+  color: inherit;
+  font-size: clamp(26px, 3vw, 36px);
+}
+.profile {
+  display: flex;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid #ffffff30;
+  font-size: 14px;
+  color: #c3dfda;
+}
+.profile strong {
+  font-size: 17px;
+  color: white;
+}
+.profile span {
+  color: #a0e6cd;
+  font-variant-numeric: tabular-nums;
+}
+.entry .login {
+  width: 100%;
+  margin: auto;
+  border: none;
+  box-shadow: none;
+  padding: clamp(22px, 4vw, 44px);
+}
+.login h2 {
+  font-size: 28px;
+  margin: 0;
+}
+.login p {
+  font-size: 15px;
+  margin-bottom: 26px;
+}
+.login form,
+.login input {
+  width: 100%;
+  min-width: 0;
+}
+.login form {
+  border: 0;
+  box-shadow: none;
+}
+.identity {
+  background: var(--soft);
+  border-radius: 24px;
+  padding: 8px 16px;
+  overflow-wrap: anywhere;
+}
+.mission {
+  margin: 24px 0 -8px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.summary {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0 0 18px;
+}
+.summary button {
+  border-radius: 24px;
+  font-size: 14px;
+}
+.summary button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--button);
+}
+.demo-roles {
+  display: grid;
+  gap: 12px;
+}
+.demo-roles button {
+  text-align: left;
+  padding: 14px 18px;
+}
+@media (max-width: 740px) {
+  .entry {
+    grid-template-columns: 100%;
+    margin: 16px auto;
+  }
+  .intro h1,
+  .intro .profile {
+    display: none;
+  }
+  .identity {
+    font-size: 14px;
+  }
+}
+
+/* Рабочее место */
+main:not(.entry) {
+  max-width: 1800px;
+  width: 97%;
+  margin: 12px auto;
+  font-size: 14px;
+}
+main > header {
+  padding: 8px 0 16px;
+}
+main > header button,
+.desk button,
+.desk input,
+.desk select {
+  font-size: 14px;
+  padding: 8px 12px;
+}
+.mission {
+  display: none;
+}
+.desk {
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr);
+  gap: 22px;
+  margin-top: 18px;
+}
+.rail {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  position: sticky;
+  top: 14px;
+  gap: 4px;
+  padding: 14px 10px 24px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #154d47, #103530);
+  color: #fff;
+  min-height: calc(100vh - 115px);
+}
+.rail small {
+  color: #a5d6c9;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 10px;
+  font-weight: 700;
+  margin: 16px 10px 8px;
+}
+.rail button {
+  text-align: left;
+  color: #ecfaf6;
+  background: none;
+  border: 0;
+  padding: 11px 10px;
+  overflow-wrap: anywhere;
+}
+.rail button:hover {
+  background: #ffffff1a;
+}
+.rail button[aria-current] {
+  background: #cdf1df;
+  color: #103530;
+}
+.rail .child {
+  padding-left: 19px;
+  font-weight: 450;
+  font-size: 13px;
+}
+.rail .child:before {
+  content: "↳";
+  margin-right: 7px;
+}
+.rail button:focus-visible {
+  outline-color: white;
+}
+.content {
+  min-width: 0;
+}
+.content h1 {
+  font-size: 26px;
+  margin: 2px 0 15px;
+  letter-spacing: -0.03em;
+}
+.content > .filters {
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin: 12px 0;
+  gap: 8px;
+}
+.content > .filters > * {
+  min-height: 36px;
+}
+.content > details {
+  margin: 8px 0;
+}
+.directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(275px, 100%), 1fr));
+  gap: 12px;
+}
+.directory article {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
+.directory .resume {
+  margin-top: auto;
+}
+.directory .portrait,
+dialog .portrait {
+  width: 72px;
+  height: 86px;
+}
+.dialog,
+.person > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+dialog {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 24px;
+  width: min(760px, 94vw);
+  max-height: 90dvh;
+  border-radius: 18px;
+  box-shadow: 0 12px 65px #0e222535;
+}
+dialog::backdrop {
+  background: #082c2a80;
+  backdrop-filter: blur(4px);
+}
+dialog .person,
+dialog label {
+  margin-top: 20px;
+}
+dialog iframe {
+  width: 100%;
+  height: 50vh;
+  border: 0;
+  margin: 10px 0;
+}
+dialog button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--button);
+}
+[data-stage="new"] {
+  --stage: #4280db;
+}
+[data-stage="screen"] {
+  --stage: #8971d6;
+}
+[data-stage="interview"] {
+  --stage: #d18b27;
+}
+[data-stage="offer"] {
+  --stage: #269caa;
+}
+[data-stage="hired"] {
+  --stage: #2b9663;
+}
+[data-stage="rejected"] {
+  --stage: #c26570;
+}
+.chip,
+.board section h2 {
+  background: color-mix(in srgb, var(--stage) 17%, var(--surface));
+  color: color-mix(in srgb, var(--stage) 26%, var(--ink));
+  border-radius: 9px;
+  padding: 6px 8px;
+  margin: 0;
+  font-size: 14px;
+}
+.chip {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 650;
+  margin: 4px 6px 0 0;
+}
+.board section {
+  padding: 6px;
+  background: color-mix(in srgb, var(--stage) 6%, var(--bg));
+  border-top: 3px solid var(--stage);
+}
+.board {
+  gap: 7px;
+}
+.board article {
+  padding: 10px;
+  font-size: 14px;
+}
+.board .person {
+  gap: 7px;
+  margin-bottom: 8px;
+}
+.board .portrait {
+  width: 40px;
+  height: 48px;
+}
+.board article button.resume,
+.directory button.resume {
+  background: var(--surface);
+  color: var(--accent);
+  border: 1px solid var(--soft);
+  width: 100%;
+  font-size: 12px;
+  padding: 8px 2px;
+  margin-bottom: 8px;
+}
+.board article button.resume:hover,
+.directory button.resume:hover {
+  background: var(--soft);
+}
+.board .card-actions button {
+  font-size: 12px;
+  padding: 6px;
+}
+.board details {
+  margin-top: 6px;
+}
+.board details summary {
+  padding: 4px;
+  font-size: 13px;
+}
+@media (max-width: 1450px) {
+  .board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .board section:not(:only-child) {
+    grid-row: auto !important;
+    grid-template-rows: none;
+    align-content: start;
+  }
+}
+@media (max-width: 1000px) {
+  .desk {
+    display: block;
+    margin-top: 10px;
+  }
+  .rail {
+    min-height: 0;
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 6px;
+    margin-bottom: 14px;
+    border-radius: 12px;
+  }
+  .rail small {
+    display: none;
+  }
+  .rail button,
+  .rail .child {
+    font-size: 13px;
+    padding: 8px;
+  }
+  main:not(.entry) {
+    width: 94%;
+  }
+}
+@media (max-width: 780px) {
+  .board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .board {
+    grid-template-columns: 1fr;
+  }
+  .content h1 {
+    font-size: 23px;
+  }
+  main > header {
+    gap: 6px;
+  }
+  main > header button,
+  .summary button {
+    font-size: 12px;
+    padding: 7px 9px;
+  }
+  .content > .filters > * {
+    width: 100%;
+  }
 }
