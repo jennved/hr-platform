@@ -37,7 +37,7 @@ npm run e2e
 
 ## Роли и сценарии
 
-1. Рекрутер открывает вакансию и определяет команду подбора.
+1. Рекрутер открывает вакансию и предоставляет доступ группе руководителей автоматически.
 2. Рекрутер регистрирует кандидата по адресу электронной почты.
 3. Рекрутер прикрепляет к карточке резюме в PDF.
 4. Рекрутер создаёт один отклик кандидата на каждую подходящую вакансию.
@@ -48,7 +48,7 @@ npm run e2e
 9. Руководитель изучает оценки по вакансиям своей команды.
 10. Руководитель согласует оффер или фиксирует отказ.
 11. Рекрутер фиксирует принятие предложения и просматривает журнал переходов.
-12. Администратор управляет пользователями и группами через Django Admin.
+12. Администратор ищет действия сотрудников по объекту и имени в журнале React.
 
 ## Состояния отклика
 
@@ -87,6 +87,10 @@ erDiagram
 
 | Метод | Путь | Роль и действие |
 |---|---|---|
+| GET | /api/people/ и /api/people/{id}/ | Список и карточка интервьюера |
+| GET | /api/audit/ и /api/audit/{id}/ | Журнал администратора |
+| GET | /api/interviews/{id}/ | Назначенная встреча |
+| GET | /healthz/ | Состояние БД и версия |
 | POST | /api/token/ | Вход по учётным данным |
 | POST | /api/token/refresh/ | Обновление JWT |
 | GET | /api/people/me/ | Профиль и группы сотрудника |
@@ -124,3 +128,23 @@ curl --cacert certs/localhost.crt https://localhost:8443/healthz/
 ~~~
 
 [Вход](https://localhost:8443/login). Маршруты /recruiter, /interviewer, /lead и /admin открываются через React. Закрытые PDF выдаются только через авторизованный API. Каталог media не публикуется напрямую. Для разработки и стенда используются разные тома PostgreSQL. Команда seed_demo предназначена только для изолированных учебных данных.
+
+### Проверки и возврат версии
+
+~~~sh
+docker compose exec web python manage.py check
+docker compose exec web python manage.py makemigrations --check
+docker compose exec web sh -c 'python -m pip install coverage && coverage run --source=hiring,config --omit="*/migrations/*,*/test*.py" manage.py test --settings=config.settings.test && coverage report --fail-under=80'
+~~~
+
+У v0.2.1 и v1.0.0 одинаковые миграции. После сборки образов обеих версий в одном клоне переключение сохраняет тома базы и резюме. Функция stand объявлена выше.
+
+~~~sh
+git switch --detach v0.2.1
+stand build web nginx
+stand up -d --wait
+curl --cacert certs/localhost.crt https://localhost:8443/healthz/
+git switch --detach v1.0.0
+stand up -d --wait
+curl --cacert certs/localhost.crt https://localhost:8443/healthz/
+~~~

@@ -33,12 +33,18 @@ export function Component() {
   const apps = useQuery({ ...key, enabled: !audit && !panel });
   const vacancies = useQuery({
     queryKey: ["hr", "vacancies"],
-    queryFn: () => collectPages(page=>result(api.GET("/api/vacancies/",{params:{query:{page}}}))),
+    queryFn: () =>
+      collectPages((page) =>
+        result(api.GET("/api/vacancies/", { params: { query: { page } } })),
+      ),
     enabled: !audit && !panel,
   });
   const candidates = useQuery({
     queryKey: ["hr", "candidates"],
-    queryFn: () => collectPages(page=>result(api.GET("/api/candidates/",{params:{query:{page}}}))),
+    queryFn: () =>
+      collectPages((page) =>
+        result(api.GET("/api/candidates/", { params: { query: { page } } })),
+      ),
     enabled: !audit,
   });
   const { search, page, ordering } = params(q);
@@ -331,11 +337,17 @@ function Calendar({
 }) {
   const meetings = useQuery({
     queryKey: ["hr", "meetings"],
-    queryFn: () => collectPages(page=>result(api.GET("/api/interviews/",{params:{query:{page}}}))),
+    queryFn: () =>
+      collectPages((page) =>
+        result(api.GET("/api/interviews/", { params: { query: { page } } })),
+      ),
   });
   const staff = useQuery({
     queryKey: ["hr", "staff"],
-    queryFn: () => collectPages(page=>result(api.GET("/api/people/",{params:{query:{page}}}))),
+    queryFn: () =>
+      collectPages((page) =>
+        result(api.GET("/api/people/", { params: { query: { page } } })),
+      ),
     enabled: recruiter,
   });
   return (
