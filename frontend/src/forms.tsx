@@ -5,6 +5,7 @@ import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
 import { Problem, qc } from "./api";
 export const rules: Record<string, z.ZodString> = {
+  password: z.string().min(1, "Введите пароль"),
   email: z.string().email("Проверьте адрес почты"),
   score: z.string().regex(/^[1-5]$/, "От 1 до 5"),
 };
@@ -72,6 +73,7 @@ export function Form({
             </select>
           ) : (
             <input
+              autoComplete={k === "password" ? "current-password" : k === "username" ? "username" : undefined}
               type={type || "text"}
               aria-invalid={Boolean(errors[k])}
               aria-describedby={prefix + k}
@@ -85,7 +87,7 @@ export function Form({
       ))}
       <button disabled={isSubmitting}>{label}</button>
       <small role="alert">{errors.root?.message}</small>
-      {mutation.isSuccess && <output>Сохранено</output>}
+      {mutation.isSuccess && label !== "Войти" && <output>Сохранено</output>}
     </form>
   );
 }

@@ -151,6 +151,15 @@ export function Component() {
       <h1>
         {audit ? "Журнал действий" : panel ? "Мои интервью" : "Доска откликов"}
       </h1>
+      {apps.data && !panel && !audit && (
+        <nav className="summary" aria-label="Быстрые фильтры">
+          <button aria-pressed={!params(q).stage} onClick={() => change("stage", "")}>Все этапы</button>
+          {stages.map(stage => (
+            <button key={stage} aria-pressed={params(q).stage === stage}
+              onClick={() => change("stage", stage)}>{labels[stage]}</button>
+          ))}
+        </nav>
+      )}
       {recruiter && (
         <details>
           <summary>＋ Вакансия, кандидат или отклик</summary>
@@ -217,18 +226,6 @@ export function Component() {
                 {jobs.map((j) => (
                   <option value={j.id} key={j.id}>
                     {j.title}
-                  </option>
-                ))}
-              </select>
-              <select
-                aria-label="Этап"
-                value={q.get("stage") || ""}
-                onChange={(e) => change("stage", e.target.value)}
-              >
-                <option value="">Все этапы</option>
-                {stages.map((s) => (
-                  <option key={s} value={s}>
-                    {labels[s]}
                   </option>
                 ))}
               </select>
