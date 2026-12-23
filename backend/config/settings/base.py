@@ -6,7 +6,7 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 env = environ.Env()
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = False
-ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1","web"])
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1", "web"])
 AUTH_USER_MODEL = "hiring.User"
 MEDIA_ROOT = BASE_DIR / "media"
 REST_FRAMEWORK = {
@@ -119,7 +119,7 @@ REST_FRAMEWORK.update(
 )
 SPECTACULAR_SETTINGS = {
     "TITLE": "Контур найма",
-    "VERSION": "0.1.0",
+    "VERSION": "0.2.0",
     "COMPONENT_SPLIT_REQUEST": True,
 }
 SPECTACULAR_SETTINGS["ENUM_NAME_OVERRIDES"] = {"StageEnum": "hiring.models.Stage"}
