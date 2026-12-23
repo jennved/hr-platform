@@ -9,6 +9,10 @@ async function login(page: Page, name: string) {
 test("Доска рекрутера", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await login(page, "recruiter");
+  await page
+    .locator(".rail")
+    .getByText("Доска откликов", { exact: true })
+    .click();
   const name = "Тест " + Date.now();
   await page.getByText("＋ Вакансия, кандидат или отклик").click();
   await page.getByLabel("Имя").fill(name);
@@ -28,6 +32,10 @@ test("Доска рекрутера", async ({ page }) => {
 });
 test("Оценка", async ({ page }) => {
   await login(page, "interviewer");
+  await page
+    .locator(".rail")
+    .getByText("Мои интервью", { exact: true })
+    .click();
   await page.getByLabel("Оценка").first().fill("4");
   await page.getByLabel("Комментарий").first().fill("Задача решена");
   await page.getByText("Сохранить оценку").first().click();
@@ -41,6 +49,10 @@ test("Запрет чужой роли", async ({ page }) => {
 
 test("Аудит и автоматическое обновление JWT", async ({ page }) => {
   await login(page, "admin");
+  await page
+    .locator(".rail")
+    .getByText("Журнал действий", { exact: true })
+    .click();
   await expect(
     page.getByRole("heading", { name: "Журнал действий" }),
   ).toBeVisible();
@@ -62,6 +74,10 @@ test("Карточки одной строки выровнены по высо�
 }) => {
   await page.setViewportSize({ width: 1540, height: 940 });
   await login(page, "recruiter");
+  await page
+    .locator(".rail")
+    .getByText("Доска откликов", { exact: true })
+    .click();
   await page
     .locator(".filters select")
     .first()
@@ -102,15 +118,28 @@ test("Разделы рекрутера и просмотр PDF", async ({ page 
   await page.getByText("Просмотреть резюме", { exact: true }).click();
   const modal = page.getByRole("dialog");
   await expect(modal).toContainText("Анна Миронова");
-  await modal
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "cv.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from("%PDF-1.4\n%%EOF"),
-    });
+  await modal.locator("input[type=file]").setInputFiles({
+    name: "cv.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4\n%%EOF"),
+  });
   await expect(modal.getByText("Скачать PDF")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByText("Календарь интервью", { exact: true }).click();
   await expect(page.getByText("Назначить интервью")).toBeVisible();
+});
+
+test("Обзор, календарь и фильтрация по этапу", async ({ page }) => {
+  await login(page, "recruiter");
+  await expect(page.getByRole("heading", { name: "Обзор" })).toBeVisible();
+  await expect(page.locator(".week button")).toHaveCount(7);
+  await page.getByLabel("Следующая неделя").click();
+  await page.getByText("＋ Задача").click();
+  await page.getByLabel("Название задачи").fill("Презентация вакансии");
+  await page.getByText("Добавить задачу").click();
+  await page.locator(".schedule").getByText("Презентация вакансии").click();
+  await expect(page.locator(".schedule s")).toHaveText("Презентация вакансии");
+  await page.locator(".bars").getByText("Скрининг").click();
+  await expect(page).toHaveURL(/stage=screen/);
+  await expect(page.locator(".board section")).toHaveCount(1);
 });
