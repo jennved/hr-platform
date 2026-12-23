@@ -17,6 +17,7 @@ class Vacancy(models.Model):
 
 
 class Candidate(models.Model):
+    owner = models.ForeignKey(User, on_delete=models.PROTECT, null=True)
     name = models.CharField(max_length=160)
     email = models.EmailField(unique=True)
 
@@ -84,3 +85,10 @@ class Assessment(models.Model):
                 condition=Q(score__range=(1, 5)), name="valid_rating"
             )
         ]
+
+
+class Audit(models.Model):
+    actor = models.ForeignKey(User, on_delete=models.PROTECT)
+    action = models.CharField(max_length=100)
+    target = models.CharField(max_length=100)
+    created = models.DateTimeField(auto_now_add=True)
