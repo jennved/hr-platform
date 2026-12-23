@@ -2,6 +2,14 @@
 
 КТ-2 · Вариант 3
 
+[**Открыть демо HR-платформы**](https://jennved-hr-demo.quaintode128.chatgpt.site/) · [Скачать демо для браузера](https://raw.githubusercontent.com/jennved/hr-platform/main/docs/hr-demo.zip)
+
+Демо работает без регистрации на вымышленных данных. Можно сменить роль и перемещать отклики между этапами. Изменения остаются в текущей вкладке. Для проверки авторизации и загрузки PDF нужен локальный запуск.
+
+![Доска откликов](docs/board.png)
+
+Для просмотра без сети распакуйте ZIP и откройте `hr-demo.html` в браузере.
+
 [**Скачать проект 1.0.2 в ZIP**](https://github.com/jennved/hr-platform/archive/refs/tags/v1.0.2.zip) · [Открыть схему API](https://raw.githubusercontent.com/jennved/hr-platform/v1.0.2/schema.yml) · [Все версии](https://github.com/jennved/hr-platform/releases)
 
 В ZIP находятся исходный код и инструкция запуска. Для запуска нужны Docker Compose v2, Bash и OpenSSL.
