@@ -119,7 +119,7 @@ REST_FRAMEWORK.update(
 )
 SPECTACULAR_SETTINGS = {
     "TITLE": "Контур найма",
-    "VERSION": "1.0.1",
+    "VERSION": "1.0.2",
     "COMPONENT_SPLIT_REQUEST": True,
 }
 SPECTACULAR_SETTINGS["ENUM_NAME_OVERRIDES"] = {"StageEnum": "hiring.models.Stage"}
