@@ -189,3 +189,194 @@ form button {
     margin: 0;
   }
 }
+
+:root {
+  --line: color-mix(in srgb, var(--ink) 13%, var(--surface));
+  --subtle: color-mix(in srgb, var(--ink) 72%, var(--surface));
+  --panel: color-mix(in srgb, var(--ink) 7%, var(--surface));
+}
+header b {
+  letter-spacing: -0.6px;
+}
+h1 {
+  font-size: clamp(28px, 3vw, 40px);
+  margin: 28px 0 18px;
+}
+main > details > summary {
+  width: fit-content;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--button);
+  list-style: none;
+}
+.filters {
+  margin: 22px 0;
+}
+.filters > * {
+  border-color: var(--line);
+  font-size: 15px;
+  min-height: 44px;
+}
+.board {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+.board section {
+  background: var(--panel);
+  min-width: 0;
+  padding: 10px;
+}
+.board [data-stage="new"] {
+  --stage: #4280db;
+}
+.board [data-stage="screen"] {
+  --stage: #8971d6;
+}
+.board [data-stage="interview"] {
+  --stage: #d18b27;
+}
+.board [data-stage="offer"] {
+  --stage: #269caa;
+}
+.board [data-stage="hired"] {
+  --stage: #2b9663;
+}
+.board [data-stage="rejected"] {
+  --stage: #c26570;
+}
+.board h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  margin: 4px 3px 14px;
+}
+.board h2::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: var(--stage);
+  border-radius: 50%;
+}
+.board h2 span {
+  margin-left: auto;
+  background: var(--surface);
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.board section:only-child {
+  grid-column: 1/-1;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
+}
+.board section:only-child h2 {
+  grid-column: 1/-1;
+}
+article {
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 5px #12292508;
+}
+.board article {
+  padding: 13px;
+  font-size: 15px;
+}
+.person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+.portrait {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 52px;
+  flex: none;
+  background: color-mix(in srgb, var(--surface) 88%, #89939d);
+  color: color-mix(in srgb, var(--surface) 20%, #82909b);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.person strong {
+  display: block;
+  line-height: 1.28;
+}
+.person p {
+  color: var(--subtle);
+  font-size: 13px;
+  margin: 4px 0 0;
+}
+.board article button {
+  font-size: 13px;
+  padding: 8px 10px;
+  margin: 2px 4px 2px 0;
+}
+.board article button[data-action="rejected"] {
+  color: var(--error);
+  border-color: var(--line);
+  background: var(--surface);
+}
+.board article button[data-action="rejected"]:hover {
+  background: color-mix(in srgb, var(--error) 10%, var(--surface));
+}
+.board details {
+  margin: 12px 0 0;
+  border-top: 1px solid var(--line);
+  padding-top: 9px;
+}
+.board summary {
+  font-size: 13px;
+  padding: 0;
+  color: var(--subtle);
+  cursor: pointer;
+}
+.login {
+  border: 1px solid var(--line);
+  box-shadow: 0 14px 40px #1539350d;
+}
+.login input {
+  min-height: 46px;
+}
+@media (max-width: 1370px) {
+  .board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 820px) {
+  .board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .board {
+    grid-template-columns: 1fr;
+  }
+  .board article button {
+    min-height: 42px;
+  }
+  header b {
+    flex-basis: 100%;
+  }
+  header {
+    gap: 8px;
+  }
+  header button {
+    padding: 9px;
+  }
+  .filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .filters > * {
+    min-width: 0;
+    padding: 9px;
+  }
+  .filters input,
+  .filters select:last-child {
+    grid-column: 1/-1;
+  }
+}
