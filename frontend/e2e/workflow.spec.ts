@@ -78,3 +78,19 @@ test("Карточки одной строки выровнены по высо�
   await cards.first().locator("summary").click();
   await expect(cards.first().locator("details")).toHaveAttribute("open", "");
 });
+
+test("Ошибка входа, выход и смена роли", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByLabel("Логин").fill("admin");
+  await page.getByLabel("Пароль").fill("wrong");
+  await page.getByRole("button", { name: "Войти" }).click();
+  await expect(page.getByText("Неверный логин или пароль")).toBeVisible();
+  await login(page, "admin");
+  await page.getByText("Выйти").click();
+  await expect(page.getByLabel("Логин")).toBeVisible();
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/login$/);
+  await login(page, "lead");
+  await expect(page.locator(".identity")).toContainText("Руководитель");
+  await expect(page.getByText("Журнал действий")).toHaveCount(0);
+});

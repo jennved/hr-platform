@@ -7,7 +7,8 @@ export const qc = new QueryClient({
   defaultOptions: { queries: { retry: false, staleTime: 15000 } },
 });
 export function logout() {
-  sessionStorage.clear();
+  sessionStorage.removeItem("access");
+  sessionStorage.removeItem("refresh");
   qc.clear();
 }
 let pending: Promise<string> | undefined;
