@@ -1,3 +1,4 @@
+import Dashboard, { Icon } from "./Dashboard";
 import Agenda from "./Agenda";
 import { useRef, useState, useEffect } from "react";
 import { useLoaderData, useSearchParams } from "react-router";
@@ -153,6 +154,7 @@ export function Component() {
           : []),
         ["people", "Кандидаты и резюме"],
       ];
+  menus.unshift(["overview", "Обзор"]);
   const [view, title] = menus.find(([id]) => id === q.get("view")) ?? menus[0];
   const boardView = view === "board";
   const calendar = ["calendar", "pending", "reviewed"].includes(view);
@@ -166,7 +168,7 @@ export function Component() {
   });
   const allEvents = useQuery({
     queryKey: ["hr", "audit", "all"],
-    enabled: view === "stats",
+    enabled: audit && (view === "stats" || view === "overview"),
     queryFn: () =>
       collectPages((page) =>
         result(api.GET("/api/audit/", { params: { query: { page } } })),
@@ -198,6 +200,7 @@ export function Component() {
             aria-current={view === id ? "page" : undefined}
             onClick={() => open(id)}
           >
+            <Icon id={id} />
             {text}
           </button>
         ))}
@@ -213,7 +216,7 @@ export function Component() {
                     ? "true"
                     : undefined
                 }
-                onClick={() => set({ vacancy: String(j.id) })}
+                onClick={() => set({ view: "board", vacancy: String(j.id) })}
               >
                 {j.title}
               </button>
@@ -222,10 +225,36 @@ export function Component() {
         )}
       </nav>
       <div className="content">
-        {(view === menus[0][0] || view === "calendar") && (
-          <Agenda role={role} />
-        )}
-        <h1>{title}</h1>
+        <div className="sectionTitle">
+          <h1>{title}</h1>
+          {view === "overview" && (
+            <span>
+              {new Date().toLocaleDateString("ru", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
+            </span>
+          )}
+        </div>
+        {view === "overview" &&
+          ((
+            audit
+              ? allEvents.isPending
+              : candidates.isPending || (!panel && related.isPending)
+          ) ? (
+            <p>Загрузка показателей…</p>
+          ) : (
+            <Dashboard
+              role={role}
+              records={records}
+              jobs={jobs.filter((j) => j.active).length}
+              people={people.length}
+              events={allEvents.data?.results ?? []}
+            />
+          ))}
+        {(view === "overview" || view === "calendar") && <Agenda role={role} />}
         {view === "jobs" && (
           <div className="directory">
             {jobs.map((j) => (
@@ -240,7 +269,9 @@ export function Component() {
                 <p>
                   Откликов · {records.filter((a) => a.vacancy === j.id).length}
                 </p>
-                <button onClick={() => set({ vacancy: String(j.id) })}>
+                <button
+                  onClick={() => set({ view: "board", vacancy: String(j.id) })}
+                >
                   К откликам
                 </button>
               </article>
@@ -254,7 +285,7 @@ export function Component() {
               <article key={actor}>
                 <strong>{actor}</strong>
                 <p>Действий · {n}</p>
-                <button onClick={() => set({ search: actor })}>
+                <button onClick={() => set({ view: "audit", search: actor })}>
                   Открыть журнал
                 </button>
               </article>
@@ -391,7 +422,7 @@ export function Component() {
                 <option value="-id">Сначала новые</option>
                 <option value="id">Сначала ранние</option>
               </select>
-              {q.size > 0 && (
+              {q.size > Number(q.has("view")) && (
                 <button
                   onClick={() => {
                     const field = searchBox.current;
@@ -399,7 +430,7 @@ export function Component() {
                       clearTimeout(Number(field.dataset.timer));
                       field.value = "";
                     }
-                    set({});
+                    set({ view });
                   }}
                 >
                   Сбросить всё
