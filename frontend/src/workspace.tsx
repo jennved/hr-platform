@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { useLoaderData, useSearchParams } from "react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
@@ -13,7 +14,28 @@ import {
   type S,
 } from "./api";
 import { Form } from "./forms";
+function Portrait() {
+  return (
+    <span className="portrait" role="img" aria-label="Фото отсутствует">
+      <svg
+        viewBox="0 0 32 32"
+        width="32"
+        height="32"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      >
+        <circle cx="16" cy="10" r="5" />
+        <path d="M6 27v-1a10 9 0 0 1 20 0v1" />
+      </svg>
+    </span>
+  );
+}
+
 export function Component() {
+  const searchBox = useRef<HTMLInputElement>(null);
   const role = useLoaderData<string>();
   const recruiter = role === "recruiter",
     audit = role === "admin",
@@ -164,6 +186,7 @@ export function Component() {
       {!panel && (
         <section className="filters">
           <input
+            ref={searchBox}
             aria-label="Поиск"
             placeholder="Поиск…"
             defaultValue={search}
@@ -211,6 +234,20 @@ export function Component() {
             <option value="-id">Сначала новые</option>
             <option value="id">Сначала ранние</option>
           </select>
+          {q.size > 0 && (
+            <button
+              onClick={() => {
+                const field = searchBox.current;
+                if (field) {
+                  clearTimeout(Number(field.dataset.timer));
+                  field.value = "";
+                }
+                set({});
+              }}
+            >
+              Сбросить всё
+            </button>
+          )}
         </section>
       )}
       {primary.isPending ? (
@@ -228,18 +265,24 @@ export function Component() {
             .map((s) => {
               const list = apps.data.results.filter((a) => a.stage === s);
               return (
-                <section key={s}>
+                <section key={s} data-stage={s}>
                   <h2>
-                    {labels[s]} · {list.length}
+                    {labels[s]} <span>{list.length}</span>
                   </h2>
                   {list.map((a) => (
                     <article key={a.id}>
-                      <strong>{a.name}</strong>
-                      <p>{a.title}</p>
+                      <div className="person">
+                        <Portrait />
+                        <div>
+                          <strong>{a.name}</strong>
+                          <p>{a.title}</p>
+                        </div>
+                      </div>
                       {a.allowed_transitions.map((t) => (
                         <button
                           disabled={move.isPending}
                           key={t}
+                          data-action={t}
                           onClick={() =>
                             move.mutate({ id: a.id, stage: t as Stage })
                           }
@@ -249,6 +292,7 @@ export function Component() {
                       ))}
                       <details>
                         <summary>История</summary>
+                        {!a.history.length && <p>Переходов пока нет</p>}
                         {a.history.map((h) => (
                           <p key={h.created}>
                             {h.actor} · {labels[h.after]} ·{" "}
@@ -298,7 +342,13 @@ export function Component() {
             <p role="alert">{file.error?.message || download.error?.message}</p>
             {people.map((p) => (
               <article key={p.id}>
-                {p.name} · {p.email}
+                <div className="person">
+                  <Portrait />
+                  <div>
+                    <strong>{p.name}</strong>
+                    <p>{p.email}</p>
+                  </div>
+                </div>
                 {recruiter && (
                   <label>
                     PDF до 5 МБ
@@ -390,10 +440,14 @@ function Calendar({
       )}
       {meetings.data?.results.map((m) => (
         <article key={m.id}>
-          <strong>
-            {m.name} · {m.person}
-          </strong>{" "}
-          · {new Date(m.start).toLocaleString("ru")} —{" "}
+          <div className="person">
+            <Portrait />
+            <div>
+              <strong>{m.name}</strong>
+              <p>Интервьюер · {m.person}</p>
+            </div>
+          </div>
+          {new Date(m.start).toLocaleString("ru")} —{" "}
           {new Date(m.end).toLocaleString("ru")}
           {m.assessment && (
             <p>
