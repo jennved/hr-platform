@@ -80,6 +80,14 @@ export function Component() {
       ),
     enabled: audit,
   });
+  const cardsByStage = stages
+    .map((stage) => ({
+      stage,
+      cards: apps.data?.results.filter((a) => a.stage === stage) ?? [],
+    }))
+    .filter((group) => !params(q).stage || group.stage === params(q).stage);
+  const rows =
+    1 + Math.max(0, ...cardsByStage.map((group) => group.cards.length));
   const primary = audit ? events : panel ? candidates : apps;
   const move = useMutation({
     mutationFn: ({ id, stage }: { id: number; stage: Stage }) =>
@@ -260,24 +268,39 @@ export function Component() {
       {move.error && <p role="alert">{move.error.message}</p>}
       {apps.data && (
         <div className="board">
-          {stages
-            .filter((s) => !params(q).stage || s === params(q).stage)
-            .map((s) => {
-              const list = apps.data.results.filter((a) => a.stage === s);
-              return (
-                <section key={s} data-stage={s}>
-                  <h2>
-                    {labels[s]} <span>{list.length}</span>
-                  </h2>
-                  {list.map((a) => (
-                    <article key={a.id}>
-                      <div className="person">
-                        <Portrait />
-                        <div>
-                          <strong>{a.name}</strong>
-                          <p>{a.title}</p>
-                        </div>
+          {cardsByStage.map(({ stage: s, cards: list }) => {
+            return (
+              <section
+                key={s}
+                data-stage={s}
+                style={{
+                  gridRow: cardsByStage.length > 1 ? `span ${rows}` : undefined,
+                }}
+              >
+                <h2>
+                  {labels[s]} <span>{list.length}</span>
+                </h2>
+                {list.map((a) => (
+                  <article key={a.id}>
+                    <div className="person">
+                      <Portrait />
+                      <div>
+                        <strong>{a.name}</strong>
+                        <p>{a.title}</p>
                       </div>
+                    </div>
+                    <div className="card-actions">
+                      {!a.allowed_transitions.length && (
+                        <span className="stage-note">
+                          {s === "hired"
+                            ? "Найм завершён"
+                            : s === "rejected"
+                              ? "Отклик закрыт"
+                              : s === "interview"
+                                ? "Решение руководителя"
+                                : "У рекрутера"}
+                        </span>
+                      )}
                       {a.allowed_transitions.map((t) => (
                         <button
                           disabled={move.isPending}
@@ -290,21 +313,22 @@ export function Component() {
                           {labels[t as Stage]}
                         </button>
                       ))}
-                      <details>
-                        <summary>История</summary>
-                        {!a.history.length && <p>Переходов пока нет</p>}
-                        {a.history.map((h) => (
-                          <p key={h.created}>
-                            {h.actor} · {labels[h.after]} ·{" "}
-                            {new Date(h.created).toLocaleString("ru")}
-                          </p>
-                        ))}
-                      </details>
-                    </article>
-                  ))}
-                </section>
-              );
-            })}
+                    </div>
+                    <details>
+                      <summary>История</summary>
+                      {!a.history.length && <p>Переходов пока нет</p>}
+                      {a.history.map((h) => (
+                        <p key={h.created}>
+                          {h.actor} · {labels[h.after]} ·{" "}
+                          {new Date(h.created).toLocaleString("ru")}
+                        </p>
+                      ))}
+                    </details>
+                  </article>
+                ))}
+              </section>
+            );
+          })}
         </div>
       )}
       {events.data?.results.map((e) => (

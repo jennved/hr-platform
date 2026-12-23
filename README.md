@@ -2,6 +2,10 @@
 
 КТ-2 · Вариант 3
 
+[**Скачать проект 1.0.1 в ZIP**](https://github.com/jennved/hr-platform/releases/download/v1.0.1/hr-platform-v1.0.1.zip) · [Скачать схему API](https://github.com/jennved/hr-platform/releases/download/v1.0.1/schema.yml) · [Все версии](https://github.com/jennved/hr-platform/releases)
+
+В ZIP находятся исходный код и инструкция запуска. Для запуска нужны Docker Compose v2, Bash и OpenSSL.
+
 ## Рабочие места
 
 Рекрутер ведёт доску, назначает встречи и загружает PDF до 5 МБ. Интервьюер выставляет оценки. Руководитель принимает решение об оффере. Администратор просматривает журнал с поиском по сотруднику, действию и объекту. Расширения — Р6 (системная и ручная тема) и Р9 (аудит).
@@ -137,14 +141,14 @@ docker compose exec web python manage.py makemigrations --check
 docker compose exec web sh -c 'python -m pip install coverage && coverage run --source=hiring,config --omit="*/migrations/*,*/test*.py" manage.py test --settings=config.settings.test && coverage report --fail-under=80'
 ~~~
 
-У v0.2.1 и v1.0.0 одинаковые миграции. После сборки образов обеих версий в одном клоне переключение сохраняет тома базы и резюме. Функция stand объявлена выше.
+У v0.2.1, v1.0.0 и v1.0.1 одинаковые миграции. После сборки образов обеих версий в одном клоне переключение сохраняет тома базы и резюме. Функция stand объявлена выше.
 
 ~~~sh
 git switch --detach v0.2.1
 stand build web nginx
 stand up -d --wait
 curl --cacert certs/localhost.crt https://localhost:8443/healthz/
-git switch --detach v1.0.0
+git switch --detach v1.0.1
 stand up -d --wait
 curl --cacert certs/localhost.crt https://localhost:8443/healthz/
 ~~~

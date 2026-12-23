@@ -380,3 +380,52 @@ article {
     grid-column: 1/-1;
   }
 }
+
+.board article {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-bottom: 0;
+}
+.board .person {
+  min-height: 60px;
+  align-items: flex-start;
+}
+.card-actions {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  min-height: 40px;
+}
+.card-actions button[data-action] {
+  margin: 0;
+  padding-inline: 8px;
+}
+.stage-note {
+  font-size: 13px;
+  color: var(--subtle);
+  font-weight: 500;
+}
+.board section:not(:only-child) {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 12px;
+}
+.board section h2 {
+  margin-bottom: 4px;
+}
+@media (max-width: 1370px) {
+  .board section:not(:only-child) {
+    grid-row: auto !important;
+    grid-template-rows: none;
+    align-content: start;
+  }
+}
+@media (max-width: 560px) {
+  .card-actions {
+    min-height: 42px;
+  }
+}
