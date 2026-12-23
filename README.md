@@ -101,3 +101,26 @@ erDiagram
 | POST | /api/applications/{id}/transition/ | Рекрутер или руководитель меняет этап |
 | GET, POST | /api/interviews/ | Календарь по правам, назначение рекрутером |
 | POST | /api/interviews/{id}/assessment/ | Назначенный интервьюер сохраняет оценку |
+
+## Учебный стенд HTTPS
+
+Из корня клона в Bash с Docker Compose v2 и OpenSSL. Для локального запуска используется самоподписанный сертификат. Закрытый ключ и файл окружения остаются на машине. При первом запуске один раз создаются параметры стенда.
+
+~~~sh
+mkdir -p certs
+openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj /CN=localhost -addext subjectAltName=DNS:localhost -keyout certs/localhost.key -out certs/localhost.crt
+(umask 077; printf 'SECRET_KEY=%s\nPOSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 48)" "$(openssl rand -hex 32)" > .env.prod)
+~~~
+
+Версия стенда соответствует файлу VERSION выбранного тега.
+
+~~~sh
+stand() { APP_VERSION=$(cat VERSION) docker compose -p hr-prod --env-file .env.prod -f docker-compose.prod.yml "$@"; }
+stand build web nginx
+stand up -d
+stand exec web python manage.py seed_demo --allow-demo
+curl --cacert certs/localhost.crt https://localhost:8443/healthz/
+(cd frontend && E2E_URL=https://localhost:8443 npm run e2e)
+~~~
+
+[Вход](https://localhost:8443/login). Маршруты /recruiter, /interviewer, /lead и /admin открываются через React. Закрытые PDF выдаются только через авторизованный API. Каталог media не публикуется напрямую. Для разработки и стенда используются разные тома PostgreSQL. Команда seed_demo предназначена только для изолированных учебных данных.
