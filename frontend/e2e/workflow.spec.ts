@@ -56,3 +56,25 @@ test("Аудит и автоматическое обновление JWT", asyn
   await page.getByLabel("Поиск").fill("interview");
   await expect(page).toHaveURL(/search=interview/);
 });
+
+test("Карточки одной строки выровнены по высоте и по истории", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1540, height: 940 });
+  await login(page, "recruiter");
+  await page
+    .locator(".filters select")
+    .first()
+    .selectOption({ label: "UX-дизайнер" });
+  const cards = page.locator(".board section article:first-of-type");
+  await expect(cards).toHaveCount(6);
+  const dimensions = await cards.evaluateAll((items) =>
+    items.map((item) => [
+      item.clientHeight,
+      item.querySelector("summary")?.getBoundingClientRect().top,
+    ]),
+  );
+  for (const row of dimensions) expect(row).toEqual(dimensions[0]);
+  await cards.first().locator("summary").click();
+  await expect(cards.first().locator("details")).toHaveAttribute("open", "");
+});
