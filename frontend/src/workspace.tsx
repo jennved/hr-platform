@@ -1,6 +1,7 @@
 import { useLoaderData, useSearchParams } from "react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
+  collectPages,
   api,
   board,
   labels,
@@ -32,12 +33,12 @@ export function Component() {
   const apps = useQuery({ ...key, enabled: !audit && !panel });
   const vacancies = useQuery({
     queryKey: ["hr", "vacancies"],
-    queryFn: () => result(api.GET("/api/vacancies/")),
+    queryFn: () => collectPages(page=>result(api.GET("/api/vacancies/",{params:{query:{page}}}))),
     enabled: !audit && !panel,
   });
   const candidates = useQuery({
     queryKey: ["hr", "candidates"],
-    queryFn: () => result(api.GET("/api/candidates/")),
+    queryFn: () => collectPages(page=>result(api.GET("/api/candidates/",{params:{query:{page}}}))),
     enabled: !audit,
   });
   const { search, page, ordering } = params(q);
@@ -330,11 +331,11 @@ function Calendar({
 }) {
   const meetings = useQuery({
     queryKey: ["hr", "meetings"],
-    queryFn: () => result(api.GET("/api/interviews/")),
+    queryFn: () => collectPages(page=>result(api.GET("/api/interviews/",{params:{query:{page}}}))),
   });
   const staff = useQuery({
     queryKey: ["hr", "staff"],
-    queryFn: () => result(api.GET("/api/people/")),
+    queryFn: () => collectPages(page=>result(api.GET("/api/people/",{params:{query:{page}}}))),
     enabled: recruiter,
   });
   return (
