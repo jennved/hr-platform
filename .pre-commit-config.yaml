@@ -1,0 +1,6 @@
+repos:
+  - repo: local
+    hooks:
+      - {id: ruff, name: Ruff, entry: ruff check, language: system, types: [python]}
+      - {id: lint, name: Oxlint, entry: npm --prefix frontend run lint, language: system, pass_filenames: false}
+      - {id: types, name: TypeScript, entry: npm --prefix frontend run typecheck, language: system, pass_filenames: false}
