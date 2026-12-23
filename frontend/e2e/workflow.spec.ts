@@ -94,3 +94,23 @@ test("Ошибка входа, выход и смена роли", async ({ page
   await expect(page.locator(".identity")).toContainText("Руководитель");
   await expect(page.getByText("Журнал действий")).toHaveCount(0);
 });
+
+test("Разделы рекрутера и просмотр PDF", async ({ page }) => {
+  await login(page, "recruiter");
+  await page.getByText("Кандидаты и резюме", { exact: true }).click();
+  await page.getByLabel("Поиск кандидатов").fill("Анна Миронова");
+  await page.getByText("Просмотреть резюме", { exact: true }).click();
+  const modal = page.getByRole("dialog");
+  await expect(modal).toContainText("Анна Миронова");
+  await modal
+    .locator("input[type=file]")
+    .setInputFiles({
+      name: "cv.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF-1.4\n%%EOF"),
+    });
+  await expect(modal.getByText("Скачать PDF")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByText("Календарь интервью", { exact: true }).click();
+  await expect(page.getByText("Назначить интервью")).toBeVisible();
+});
