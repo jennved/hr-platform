@@ -2,9 +2,9 @@
 
 КТ-2 · Вариант 3
 
-## Первая проверка
+## Рабочие места
 
-Каркас платформы на Django 6, PostgreSQL 16 и React 19. В браузере доступна интерактивная схема этапов без записи в базу. Модели и начальная миграция находятся в backend/hiring. Сценарии и контракт ниже описывают целевой процесс.
+Рекрутер ведёт доску, назначает встречи и загружает PDF до 5 МБ. Интервьюер выставляет оценки. Руководитель принимает решение об оффере. Администратор просматривает журнал с поиском по сотруднику, действию и объекту. Расширения — Р6 (системная и ручная тема) и Р9 (аудит).
 
 ### Запуск из корня проекта в Bash
 
@@ -12,10 +12,28 @@
 (umask 077; printf 'SECRET_KEY=%s\nPOSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 48)" "$(openssl rand -hex 32)" > .env)
 docker compose up -d --build
 docker compose logs web frontend
+# После применения миграций
+docker compose exec web python manage.py seed_demo
 docker compose exec web python manage.py test --settings=config.settings.test
 ~~~
 
 Файл .env создаётся один раз до инициализации базы. [Интерфейс](http://localhost:5174/) · [Django Admin](http://localhost:8100/admin/). Для локальных проверок нужны Node 24, Python 3.12, Ruff и pre-commit. Установка хуков после npm ci в frontend — команда pre-commit install в корне.
+
+На локальном учебном стенде используются логины recruiter, interviewer, lead и admin с общим демонстрационным паролем `Demo-HR-2026`. Данные вымышлены. У admin есть доступ к аудиту без прав суперпользователя.
+
+[Swagger](http://localhost:8100/api/docs/). Обновление контракта из корня проекта в Bash
+
+~~~sh
+docker compose exec -T web python manage.py spectacular --validate --fail-on-warn > schema.yml
+cd frontend
+npm ci
+npm run api:types
+npm run build
+npm run lint
+npm test
+npx playwright install chromium
+npm run e2e
+~~~
 
 ## Роли и сценарии
 
@@ -65,15 +83,15 @@ erDiagram
     Interview ||--o| Assessment : result
 ~~~
 
-## Проект контракта API
+## Контракт API
 
 | Метод | Путь | Роль и действие |
 |---|---|---|
 | POST | /api/token/ | Вход по учётным данным |
 | POST | /api/token/refresh/ | Обновление JWT |
-| GET | /api/me/ | Профиль и группы сотрудника |
+| GET | /api/people/me/ | Профиль и группы сотрудника |
 | GET, POST | /api/vacancies/ | Команда читает, рекрутер создаёт |
-| GET, PATCH | /api/vacancies/{id}/ | Команда читает, рекрутер изменяет |
+| GET | /api/vacancies/{id}/ | Карточка вакансии |
 | GET, POST | /api/candidates/ | Список по правам, создание рекрутером |
 | GET | /api/candidates/{id}/ | Карточка доступного кандидата |
 | POST | /api/candidates/{id}/resumes/ | Рекрутер загружает PDF |

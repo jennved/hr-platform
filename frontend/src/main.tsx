@@ -1,31 +1,118 @@
-import {createRoot} from 'react-dom/client'
-import {useState} from 'react'
-import './style.css'
+import { createRoot } from "react-dom/client";
+import {
+  createBrowserRouter,
+  RouterProvider,
+  redirect,
+  Link,
+  Outlet,
+  useNavigate,
+  useLoaderData,
+} from "react-router";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { api, result, qc, guard, logout, board } from "./api";
+import { Form } from "./forms";
+import "./style.css";
 
-const steps = [
-  ['Новый','Зарегистрирован отклик на вакансию.'],
-  ['Скрининг','Рекрутер проверяет резюме и уточняет ожидания кандидата.'],
-  ['Интервью','Интервьюер встречается с кандидатом и оставляет оценку.'],
-  ['Оффер','Руководитель согласует условия предложения.'],
-  ['Принят','Кандидат принял предложение. Подбор завершён.'],
-  ['Отказ','Подбор завершён без найма.']
-]
-
-function App() {
-  const [selected, select] = useState(0)
-  return <main>
-    <header>◈ &nbsp; Контур найма</header>
-    <h1>Этапы отбора</h1>
-    <section aria-label="Этапы отклика">
-      {steps.map(([label],i)=><button key={label} aria-pressed={selected===i}
-        onClick={()=>select(i)}>{label}</button>)}
-    </section>
-    <article aria-live="polite">
-      <h2>{steps[selected][0]}</h2>
-      <p>{steps[selected][1]}</p>
-      {selected<4 && <button onClick={()=>select(selected+1)}>Далее · {steps[selected+1][0]} →</button>}
-      {selected<4 && <button onClick={()=>select(5)}>Отказ</button>}
-    </article>
-  </main>
+function Login() {
+  const nav = useNavigate();
+  return (
+    <main className="login">
+      <header>◈ Контур найма</header>
+      <h1>Вход в команду</h1>
+      <Form
+        fields={[
+          ["username", "Логин"],
+          ["password", "Пароль", "password"],
+        ]}
+        label="Войти"
+        send={async (v) => {
+          const pair = await result(
+            api.POST("/api/token/", {
+              body: { username: v.username, password: v.password },
+            }),
+          );
+          logout();
+          sessionStorage.access = pair.access;
+          sessionStorage.refresh = pair.refresh;
+          await nav("/");
+        }}
+      />
+    </main>
+  );
 }
-createRoot(document.getElementById('root')!).render(<App/>)
+function Shell() {
+  const user = useLoaderData<Awaited<ReturnType<typeof guard>>>();
+  return (
+    <main>
+      <header>
+        <b>◈ Контур найма</b>
+        <span>{user.username}</span>
+        <button
+          onClick={() => {
+            localStorage.theme = document.documentElement.dataset.theme =
+              (matchMedia("(prefers-color-scheme:dark)").matches &&
+                !localStorage.theme) ||
+              localStorage.theme === "dark"
+                ? "light"
+                : "dark";
+          }}
+        >
+          Сменить тему
+        </button>
+        <button
+          onClick={() => {
+            logout();
+            location.assign("/login");
+          }}
+        >
+          Выйти
+        </button>
+      </header>
+      <Outlet />
+    </main>
+  );
+}
+function Failure() {
+  return (
+    <main>
+      Не удалось открыть раздел. <a href="/">Повторить</a> ·{" "}
+      <a href="/login">Войти</a>
+    </main>
+  );
+}
+const router = createBrowserRouter([
+  { path: "/login", Component: Login },
+  {
+    path: "/denied",
+    element: (
+      <main>
+        Нет доступа · <Link to="/">К своей роли</Link>
+      </main>
+    ),
+  },
+  {
+    path: "/",
+    loader: () => guard(),
+    Component: Shell,
+    ErrorBoundary: Failure,
+    children: [
+      { index: true, loader: async () => redirect("/" + (await guard()).role) },
+      ...["recruiter", "lead", "interviewer", "admin"].map((role) => ({
+        path: role,
+        loader: async ({ request }: { request: Request }) => {
+          await guard(role);
+          if (["lead", "recruiter"].includes(role))
+            await qc.prefetchQuery(board(new URL(request.url).searchParams));
+          return role;
+        },
+        lazy: () => import("./workspace"),
+      })),
+    ],
+  },
+]);
+document.documentElement.dataset.theme = localStorage.theme || "";
+createRoot(document.getElementById("root")!).render(
+  <QueryClientProvider client={qc}>
+    <RouterProvider router={router} />
+  </QueryClientProvider>,
+);

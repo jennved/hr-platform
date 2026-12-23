@@ -1,0 +1,40 @@
+import { test, expect, type Page } from "@playwright/test";
+async function login(page: Page, name: string) {
+  await page.goto("/login");
+  await page.getByLabel("Логин").fill(name);
+  await page.getByLabel("Пароль").fill("Demo-HR-2026");
+  await page.getByRole("button", { name: "Войти" }).click();
+  await expect(page).toHaveURL(new RegExp("/" + name + "$"));
+}
+test("Доска рекрутера", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await login(page, "recruiter");
+  const name = "Тест " + Date.now();
+  await page.getByText("＋ Вакансия, кандидат или отклик").click();
+  await page.getByLabel("Имя").fill(name);
+  await page.getByLabel("Почта").fill("user" + Date.now() + "@example.org");
+  await page.getByText("Добавить кандидата").click();
+  await page.getByLabel("Позиция").selectOption({ index: 1 });
+  await page
+    .getByLabel("Кандидат", { exact: true })
+    .selectOption({ label: name });
+  await page.getByText("Создать отклик").click();
+  const card = page.locator(".board article").filter({ hasText: name });
+  await card.getByText("Скрининг").click();
+  await expect(card.getByRole("button", { name: "Интервью" })).toBeEnabled();
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBeLessThanOrEqual(360);
+});
+test("Оценка", async ({ page }) => {
+  await login(page, "interviewer");
+  await page.getByLabel("Оценка").first().fill("4");
+  await page.getByLabel("Комментарий").first().fill("Задача решена");
+  await page.getByText("Сохранить оценку").first().click();
+  await expect(page.getByText("4/5 · Задача решена").first()).toBeVisible();
+});
+test("Запрет чужой роли", async ({ page }) => {
+  await login(page, "lead");
+  await page.goto("/admin");
+  await expect(page.getByText(/Нет доступа/)).toBeVisible();
+});
