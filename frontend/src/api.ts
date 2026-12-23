@@ -93,3 +93,15 @@ export async function guard(role?: string) {
   if (role && role !== user.role) throw redirect("/denied");
   return user;
 }
+
+// Номер страницы передаётся типизированному клиенту, без перехода по внешнему URL.
+export async function collectPages<T extends {results:unknown[];next?:string|null}>(fetchPage:(page:number)=>Promise<T>){
+ const first=await fetchPage(1)
+ const results=[...first.results]
+ let current=first
+ for(let page=2;current.next;page++){
+   current=await fetchPage(page)
+   results.push(...current.results)
+ }
+ return {...first,results,next:null}
+}
