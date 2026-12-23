@@ -1,3 +1,4 @@
+import Agenda from "./Agenda";
 import { useRef, useState, useEffect } from "react";
 import { useLoaderData, useSearchParams } from "react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -221,6 +222,9 @@ export function Component() {
         )}
       </nav>
       <div className="content">
+        {(view === menus[0][0] || view === "calendar") && (
+          <Agenda role={role} />
+        )}
         <h1>{title}</h1>
         {view === "jobs" && (
           <div className="directory">
