@@ -211,3 +211,22 @@ class Platform(APITestCase):
             self.assertEqual(self.client.get(r.data["file"]).status_code, 200)
             self.login("interviewer")
             self.assertEqual(self.client.get(r.data["file"]).status_code, 404)
+
+    def test_denied_transition_http(self):
+        r = self.client.post(self.path + "transition/", {"stage": "hired"})
+        self.assertEqual(r.status_code, 400)
+        self.a.refresh_from_db()
+        self.assertEqual(self.a.stage, "new")
+        self.assertFalse(Transition.objects.exists())
+
+    def test_expired_access(self):
+        from rest_framework_simplejwt.tokens import AccessToken
+
+        token = AccessToken.for_user(self.user)
+        token.set_exp(lifetime=timedelta(seconds=-5))
+        self.client.force_authenticate(None)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
+        self.assertEqual(self.client.get(self.path).status_code, 401)
+
+    def test_health(self):
+        self.assertEqual(self.client.get("/healthz/").json()["status"], "ok")

@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -17,6 +18,7 @@ export function Form({
   send: (v: Record<string, string>) => Promise<unknown>;
   label: string;
 }) {
+  const prefix = useId();
   const schema = z.object(
     Object.fromEntries(
       fields.map(([k]) => [
@@ -55,7 +57,12 @@ export function Form({
         <label key={k}>
           {title}
           {opts ? (
-            <select aria-label={title} {...register(k)}>
+            <select
+              aria-label={title}
+              aria-invalid={Boolean(errors[k])}
+              aria-describedby={prefix + k}
+              {...register(k)}
+            >
               <option value="">Выберите</option>
               {opts.map(([id, text]) => (
                 <option key={id} value={id}>
@@ -64,9 +71,16 @@ export function Form({
               ))}
             </select>
           ) : (
-            <input type={type || "text"} {...register(k)} />
+            <input
+              type={type || "text"}
+              aria-invalid={Boolean(errors[k])}
+              aria-describedby={prefix + k}
+              {...register(k)}
+            />
           )}
-          <small role="alert">{errors[k]?.message}</small>
+          <small id={prefix + k} role="alert">
+            {errors[k]?.message}
+          </small>
         </label>
       ))}
       <button disabled={isSubmitting}>{label}</button>

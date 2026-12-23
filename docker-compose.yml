@@ -29,6 +29,7 @@ services:
     working_dir: /app
     volumes:
       - ./frontend:/app
+      - ./schema.yml:/schema.yml:ro
       - modules:/app/node_modules
     ports: ["127.0.0.1:5174:5173"]
     command: sh -c 'npm ci && npm run dev -- --host 0.0.0.0'

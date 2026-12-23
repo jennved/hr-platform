@@ -1,16 +1,16 @@
 {
   "name": "hr-platform",
   "private": true,
-  "version": "0.2.1",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "node schema-check.mjs && tsc -b && vite build",
     "lint": "oxlint",
     "typecheck": "tsc -b",
     "test": "vitest run",
     "e2e": "playwright test",
-    "api:types": "npx --yes openapi-typescript@7.13.0 ../schema.yml -o src/schema.d.ts"
+    "api:types": "npx --yes openapi-typescript@7.13.0 ../schema.yml -o src/schema.d.ts && node schema-check.mjs --write"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.25",

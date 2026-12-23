@@ -38,3 +38,21 @@ test("Запрет чужой роли", async ({ page }) => {
   await page.goto("/admin");
   await expect(page.getByText(/Нет доступа/)).toBeVisible();
 });
+
+test("Аудит и автоматическое обновление JWT", async ({ page }) => {
+  await login(page, "admin");
+  await expect(
+    page.getByRole("heading", { name: "Журнал действий" }),
+  ).toBeVisible();
+  await page.evaluate(() => sessionStorage.setItem("access", "expired"));
+  const refreshed = page.waitForResponse(
+    (r) => r.url().endsWith("/api/token/refresh/") && r.status() === 200,
+  );
+  await page.reload();
+  await refreshed;
+  await expect(
+    page.getByRole("heading", { name: "Журнал действий" }),
+  ).toBeVisible();
+  await page.getByLabel("Поиск").fill("interview");
+  await expect(page).toHaveURL(/search=interview/);
+});

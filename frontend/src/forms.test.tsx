@@ -98,8 +98,11 @@ it("ошибка DRF", async () => {
 it("общая ошибка", () =>
   expect(new Problem({ detail: ["Запрещено"] }).message).toBe("Запрещено"));
 
-it("видны записи со второй страницы",async()=>{
- const {collectPages}=await import("./api")
- const data=await collectPages(async page=>({results:[page],next:page===1?"/?page=2":null}))
- expect(data.results).toEqual([1,2])
-})
+it("видны записи со второй страницы", async () => {
+  const { collectPages } = await import("./api");
+  const data = await collectPages(async (page) => ({
+    results: [page],
+    next: page === 1 ? "/?page=2" : null,
+  }));
+  expect(data.results).toEqual([1, 2]);
+});
